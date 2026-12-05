@@ -1,0 +1,26 @@
+name: macOS build and test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch verified test tools
+        run: python3 scripts/fetch-test-tools.py
+      - name: Unit and audio integration tests
+        run: swift test
+      - name: Universal app
+        run: scripts/build-release.sh
+      - name: DMG
+        run: scripts/create-dmg.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChapterSplit-macOS-universal
+          path: |
+            dist/ChapterSplit-macOS-universal.zip
+            dist/ChapterSplit.dmg
